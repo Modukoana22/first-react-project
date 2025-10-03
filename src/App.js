@@ -1,24 +1,47 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState } from "react";
+import SignIn from "./components/SignIn";
+import SignUp from "./components/SignUp";
+import Home from "./components/Home";
+import { GlobalStyles } from "./styles/GlobalStyles";
 
 function App() {
+  const [isSignIn, setIsSignIn] = useState(true);
+  const [page, setPage] = useState("auth");
+  const [user, setUser] = useState("");
+
+  const toggleForm = () => setIsSignIn(!isSignIn);
+
+  const handleLogin = (user) => {
+    setUser(user);
+    setPage("home");
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    setPage("auth"); // send back to sign-in
+  };
+
+  const goToProfile = () => setPage("profile");
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <>
+      <GlobalStyles />
+      <div>
+        {page === "auth" &&
+          (isSignIn ? (
+            <SignIn toggleForm={toggleForm} handleLogin={handleLogin} />
+          ) : (
+            <SignUp toggleForm={toggleForm} />
+          ))}
+
+        {page === "home" && <Home user={user} handleLogout={handleLogout} />}
+
+        {page === "home" && <Home user={user} goToProfile={goToProfile} />}
+        {page === "profile" && (
+          <div>Profile Page (we will build this next)</div>
+        )}
+      </div>
+    </>
   );
 }
 
