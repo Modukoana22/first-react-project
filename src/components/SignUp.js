@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   AuthContainer,
   AuthCard,
@@ -14,6 +15,7 @@ function SignUp({ toggleForm }) {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -58,7 +60,7 @@ function SignUp({ toggleForm }) {
 
     alert("Signup successful! Please sign in.");
     setError("");
-    toggleForm(); // redirect to SignIn
+    navigate("/signin");
   };
 
   return (
@@ -100,7 +102,8 @@ function SignUp({ toggleForm }) {
           <Button type="submit">Sign Up</Button>
         </form>
         <ToggleLink>
-          Already have an account? <span onClick={toggleForm}>Sign In</span>
+          Already have an account?{" "}
+          <span onClick={() => navigate("/signin")}>Sign In</span>
         </ToggleLink>
       </AuthCard>
     </AuthContainer>

@@ -10,7 +10,7 @@ export const Navbar = styled.div`
   display: flex;
   justify-content: space-between;
   padding: 1rem 2rem;
-  background: #000;
+  background: #060000ff;
 `;
 
 export const Logo = styled.h2`
@@ -57,4 +57,26 @@ export const PopupItem = styled.p`
   &:hover {
     color: #e63946;
   }
+`;
+
+export const UserInfo = styled.div`
+  text-align: center;
+  margin-bottom: 0.5rem;
+
+  h4 {
+    margin: 0;
+    color: #fff;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #aaa;
+  }
+`;
+
+export const Separator = styled.hr`
+  border: none;
+  border-top: 1px solid #444;
+  margin: 0.75rem 0;
 `;
