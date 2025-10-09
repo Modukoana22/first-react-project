@@ -1,46 +1,13 @@
-import React, { useState, useEffect } from "react";
+import React, { useContext } from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
 import SignIn from "./components/SignIn";
 import SignUp from "./components/SignUp";
 import Home from "./components/Home";
 import { GlobalStyles } from "./styles/GlobalStyles";
-import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import { UserContext } from "./context/UserContext";
 
 function App() {
-  const navigate = useNavigate();
-  const [user, setUser] = useState(null);
-
-  //Load logged-in user from Local storage when app starts
-  useEffect(() => {
-    const saved = JSON.parse(localStorage.getItem("currentUser"));
-    if (saved) setUser(saved);
-  }, []);
-
-  const handleLogin = (userObj) => {
-    setUser(userObj);
-    localStorage.setItem("currentUser", JSON.stringify(userObj));
-    navigate("/home");
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem("currentUser");
-    setUser(null);
-    navigate("/signin"); // send back to sign-in
-  };
-
-  const handleUpdateUser = (updatedData) => {
-    setUser((prevUser) => {
-      const newUser = { ...prevUser, ...updatedData };
-      // Update current user in localStorage
-      localStorage.setItem("currentUser", JSON.stringify(newUser));
-      // Also update in users array in localStorage
-      const users = JSON.parse(localStorage.getItem("users")) || [];
-      const updatedUsers = users.map((u) =>
-        u.email === prevUser.email ? { ...u, ...updatedData } : u
-      );
-      localStorage.setItem("users", JSON.stringify(updatedUsers));
-      return newUser;
-    });
-  };
+  const { user } = useContext(UserContext);
 
   return (
     <>
@@ -52,13 +19,7 @@ function App() {
         />
         <Route
           path="/signin"
-          element={
-            user ? (
-              <Navigate to="/home" replace />
-            ) : (
-              <SignIn handleLogin={handleLogin} />
-            )
-          }
+          element={user ? <Navigate to="/home" replace /> : <SignIn />}
         />
         <Route
           path="/signup"
@@ -66,26 +27,12 @@ function App() {
         />
         <Route
           path="/home"
-          element={
-            user ? (
-              <Home
-                user={user}
-                handleLogout={handleLogout}
-                handleUpdateUser={handleUpdateUser}
-              />
-            ) : (
-              <Navigate to="/signin" replace />
-            )
-          }
+          element={user ? <Home /> : <Navigate to="/signin" replace />}
         />
         <Route
           path="/profile"
           element={
-            user ? (
-              <div>Profile Page (we will build this next)</div>
-            ) : (
-              <Navigate to="/signin" replace />
-            )
+            user ? <div>Profile Page</div> : <Navigate to="/signin" replace />
           }
         />
         <Route path="*" element={<h2>404: Page Not Found</h2>} />

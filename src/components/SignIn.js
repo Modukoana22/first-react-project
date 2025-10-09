@@ -1,5 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
+import { useMutation } from "@tanstack/react-query";
+import api from "../api/axiosClient";
+import { UserContext } from "../context/UserContext";
 import {
   AuthContainer,
   AuthCard,
@@ -9,24 +12,47 @@ import {
   ToggleLink,
 } from "../styles/AuthStyles";
 
-function SignIn({ toggleForm, handleLogin }) {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+function SignIn() {
+  const { handleLogin } = useContext(UserContext);
+  const [formData, setFormData] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
+  const loginMutation = useMutation({
+    mutationFn: async (credentials) => {
+      const response = await api.post("/user/login-user", {
+        EmailAddress: credentials.email,
+        Password: credentials.password,
+      });
+      return response.data;
+    },
+    onSuccess: (data) => {
+      console.log("Login response:", data);
+
+      if (data.Success) {
+        const user = data.Data;
+        const token = data.Data.Token; // ✅ Corrected path
+
+        if (token) {
+          handleLogin(user, token); // ✅ Store correctly
+          navigate("/home");
+        } else {
+          setError("Token not found in response. Please contact support.");
+        }
+      } else {
+        setError(data.Message || "Login failed.");
+      }
+    },
+    onError: (err) => {
+      console.error("Login failed:", err);
+      setError("Invalid email or password. Please try again.");
+    },
+  });
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    const users = JSON.parse(localStorage.getItem("users")) || [];
-    const user = users.find(
-      (user) => user.username === username && user.password === password
-    );
-
-    if (user) {
-      handleLogin(user);
-    } else {
-      setError("Invalid username or password");
-    }
+    setError("");
+    loginMutation.mutate(formData);
   };
 
   return (
@@ -35,22 +61,33 @@ function SignIn({ toggleForm, handleLogin }) {
         <Title>Welcome Back</Title>
         <form onSubmit={handleSubmit}>
           <Input
-            type="text"
-            placeholder="Enter Username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            type="email"
+            placeholder="Enter Email"
+            value={formData.email}
+            onChange={(e) =>
+              setFormData({ ...formData, email: e.target.value })
+            }
             required
+            autoComplete="email"
           />
           <Input
             type="password"
             placeholder="Enter Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            value={formData.password}
+            onChange={(e) =>
+              setFormData({ ...formData, password: e.target.value })
+            }
             required
+            autoComplete="current-password"
           />
+
           {error && <p style={{ color: "red" }}>{error}</p>}
-          <Button type="submit">Sign In</Button>
+
+          <Button type="submit" disabled={loginMutation.isPending}>
+            {loginMutation.isPending ? "Signing in..." : "Sign In"}
+          </Button>
         </form>
+
         <ToggleLink>
           Don’t have an account?{" "}
           <span onClick={() => navigate("/signup")}>Sign Up</span>
