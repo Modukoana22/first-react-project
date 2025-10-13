@@ -1,30 +1,29 @@
-import { createContext, useState, useEffect } from "react";
+import React, { createContext, useState, useEffect } from "react";
 
 export const UserContext = createContext();
 
 export const UserProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(null);
+  const [token, setToken] = useState(localStorage.getItem("token") || null);
 
-  // Load user from localStorage on app start
   useEffect(() => {
-    const saved = JSON.parse(localStorage.getItem("currentUser"));
-    const savedToken = localStorage.getItem("token");
-    if (saved) setUser(saved);
-    if (savedToken) setToken(savedToken);
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    }
   }, []);
 
-  const handleLogin = (userData, tokenData) => {
+  const handleLogin = (userData, tokenValue) => {
     setUser(userData);
-    setToken(tokenData);
-    localStorage.setItem("currentUser", JSON.stringify(userData));
-    localStorage.setItem("token", tokenData);
+    setToken(tokenValue);
+    localStorage.setItem("user", JSON.stringify(userData));
+    localStorage.setItem("token", tokenValue);
   };
 
   const handleLogout = () => {
     setUser(null);
     setToken(null);
-    localStorage.removeItem("currentUser");
+    localStorage.removeItem("user");
     localStorage.removeItem("token");
   };
 

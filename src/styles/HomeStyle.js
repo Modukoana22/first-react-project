@@ -80,3 +80,98 @@ export const Separator = styled.hr`
   border-top: 1px solid #444;
   margin: 0.75rem 0;
 `;
+
+export const ContentWrapper = styled.div`
+  padding: 2rem;
+`;
+
+export const Title = styled.h1`
+  font-size: 2rem;
+  margin-bottom: 1rem;
+  span {
+    color: #e63946;
+  }
+`;
+
+export const SearchInput = styled.input`
+  padding: 0.5rem 1rem;
+  margin-bottom: 1.5rem;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+  font-size: 1rem;
+  background: #2b2b2b;
+  color: white;
+  border: 1px solid #444;
+`;
+
+// ------------------- Table Styles -------------------
+
+export const UsersTable = styled.table`
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 5px; /* adds space between rows for a card-like feel */
+  margin-bottom: 1rem;
+  font-size: 1rem;
+
+  th,
+  td {
+    padding: 0.85rem 1.2rem;
+    text-align: left;
+  }
+
+  th {
+    background: #2b2b2b;
+    color: #e63946;
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+
+  td {
+    background: #1e1e1e;
+    color: #fff;
+    border-radius: 5px;
+  }
+
+  tr td:first-child {
+    border-top-left-radius: 5px;
+    border-bottom-left-radius: 5px;
+  }
+
+  tr td:last-child {
+    border-top-right-radius: 5px;
+    border-bottom-right-radius: 5px;
+  }
+
+  tr:nth-child(even) td {
+    background: #2b2b2b;
+  }
+
+  tr:hover td {
+    background: #444;
+    transition: background 0.3s ease;
+  }
+`;
+
+// Pagination buttons
+export const PaginationWrapper = styled.div`
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+`;
+
+export const PageButton = styled.button`
+  padding: 6px 12px;
+  background: ${(props) => (props.active ? "#e63946" : "#2b2b2b")};
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.95rem;
+
+  &:hover {
+    background: #e63946;
+    transition: background 0.3s ease;
+  }
+`;

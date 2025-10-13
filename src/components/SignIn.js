@@ -27,20 +27,25 @@ function SignIn() {
       return response.data;
     },
     onSuccess: (data) => {
-      console.log("Login response:", data);
+      if (data.Success && data.Data) {
+        const userInfo = data.Data;
 
-      if (data.Success) {
-        const user = data.Data;
-        const token = data.Data.Token; // ✅ Corrected path
+        const userData = {
+          id: userInfo.id,
+          name: userInfo.name || "",
+          surname: userInfo.surname || "",
+          email: userInfo.EmailAddress || "",
+          username: userInfo.username || userInfo.EmailAddress || "",
+          role: userInfo.role || "",
+          fullName: `${userInfo.name || ""} ${userInfo.surname || ""}`.trim(),
+        };
 
-        if (token) {
-          handleLogin(user, token); // ✅ Store correctly
-          navigate("/home");
-        } else {
-          setError("Token not found in response. Please contact support.");
-        }
+        handleLogin(userData, userInfo.Token);
+
+        // Redirect to home after context updates
+        setTimeout(() => navigate("/home"), 100);
       } else {
-        setError(data.Message || "Login failed.");
+        setError(data.Message || "Login failed. Please check credentials.");
       }
     },
     onError: (err) => {
